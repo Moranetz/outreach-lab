@@ -24,4 +24,4 @@ build-backend = "setuptools.build_meta"
 include = ["outreach_lab*"]
 
 [tool.setuptools.package-data]
-outreach_lab = ["../data/*.json"]
+outreach_lab = ["../data/*.json", "../data/*.yaml", "../targets/*.yaml"]
