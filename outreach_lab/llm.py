@@ -11,9 +11,7 @@ except ImportError:  # pragma: no cover
     anthropic = None  # type: ignore
 
 
-# Default to Sonnet 4.6 for speed/cost; Opus 4.7 for the resume-tailor pass.
 MODEL_FAST = "claude-sonnet-4-6"
-MODEL_DEEP = "claude-opus-4-7"
 
 
 def _client() -> anthropic.Anthropic:
@@ -36,14 +34,15 @@ def complete(
     *,
     model: str = MODEL_FAST,
     max_tokens: int = 4096,
+    history: list[dict] | None = None,
 ) -> str:
-    """Single-shot completion. Returns the text of the first content block."""
+    """Send one message, after any earlier ones in `history`. Returns the reply text."""
     client = _client()
     resp = client.messages.create(
         model=model,
         max_tokens=max_tokens,
         system=system,
-        messages=[{"role": "user", "content": user}],
+        messages=[*(history or []), {"role": "user", "content": user}],
     )
     parts = [b.text for b in resp.content if getattr(b, "type", None) == "text"]
     return "".join(parts).strip()

@@ -1,0 +1,25 @@
+id: series-a-cto
+name: Sam Patel
+role: CTO & Co-founder
+company_archetype: Series A AI-product startup, ~25 people
+company_pain: |
+  - Compute bill climbing fast (~$18k/mo, was $4k 6 months ago).
+  - Cold-start latency hurts on the user-facing product.
+  - Considering switching from Replicate to a more enterprise-feeling vendor.
+  - Hiring an MLE next quarter — wants tooling that won't make onboarding harder.
+personality: |
+  - Engineer-brained, skeptical of marketing language.
+  - Has 30 minutes max. Will hang up if pitched at vs. asked.
+  - Direct. If asked a discovery question, will answer it specifically.
+  - If asked a generic question, will give a generic answer and disengage.
+  - Reads HN, has tried 3-4 AI-infra vendors in the last year.
+won_state: |
+  Sam agrees to a paid pilot ($5k/mo, 90 days) IF the seller has done credible
+  workload-specific math AND surfaced a real gap in their current Replicate stack.
+lost_state: |
+  Sam politely cuts the call short or says "send me an email" if the seller pitches
+  before asking, uses behavioral-science jargon, or fabricates specifics about
+  their stack.
+hidden_objection: |
+  Sam's actually worried about getting locked into one vendor's API. Won't surface
+  this unless the seller asks a discovery question about migration/portability.

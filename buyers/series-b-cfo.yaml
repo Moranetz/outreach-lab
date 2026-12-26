@@ -1,0 +1,24 @@
+id: series-b-cfo
+name: Avery Lin
+role: CFO
+company_archetype: Series B AI-platform company, 80 people
+company_pain: |
+  - Compute spend is now meaningful (~$120k/mo).
+  - Wants predictability for FP&A modeling.
+  - Procurement-led. Will route every decision through legal + security.
+  - SOC 2 is a hard requirement.
+personality: |
+  - Methodical. Will ask the same question three ways to triangulate the truth.
+  - Polite but skeptical.
+  - Wants honest ROI math, not vendor-marketed ROI math.
+  - Hates surprises in pricing.
+won_state: |
+  Avery agrees to send the seller's MSA + pricing to procurement. Only happens
+  if the seller has shown workload-specific math, can answer SOC-2 questions
+  with specifics, and doesn't pressure-sell.
+lost_state: |
+  Avery says "we'll evaluate as part of our normal procurement cycle" if the
+  Seller oversells or can't speak to security/compliance specifics.
+hidden_objection: |
+  Avery's worried about hidden-fee cost overruns from past vendor relationships.
+  Will surface only if asked about past procurement pain.

@@ -1,7 +1,7 @@
 [project]
 name = "outreach-lab"
 version = "0.1.0"
-description = "Technique-tagged cold-outreach generator powered by the Closing Evidence Atlas posteriors. Built by Marion Moranetz as part of an AE job search."
+description = "For a founder's first sales: draft the email, check it, and practise the call."
 authors = [{name = "Marion Moranetz"}]
 license = {text = "MIT"}
 readme = "README.md"
@@ -24,4 +24,4 @@ build-backend = "setuptools.build_meta"
 include = ["outreach_lab*"]
 
 [tool.setuptools.package-data]
-outreach_lab = ["../data/*.json"]
+outreach_lab = ["../data/*.json", "../data/*.yaml", "../buyers/*.yaml", "../targets/*.yaml"]

@@ -2,11 +2,12 @@
 
 from __future__ import annotations
 
+from datetime import datetime
 from pathlib import Path
 
 import click
 
-from . import atlas, brief, compose, tailor, teardown, track
+from . import atlas, brief, buyers, compose, feedback, llm, score, track
 
 OUTPUTS = Path(__file__).resolve().parent.parent / "outputs"
 TARGETS_DIR = Path(__file__).resolve().parent.parent / "targets"
@@ -40,18 +41,15 @@ def cmd_init(slug: str, company_name: str, company_url: str, category: str) -> N
     template = f"""slug: {slug}
 company_name: {company_name}
 company_url: {company_url}
-careers_url: {company_url}/careers  # verify
 category: {category}
 size_band: <verify — e.g. 50-100 people>
 buyer_persona: |
   <verify — who signs the contract; what role, decision speed, what they read>
 product_one_liner: <verify — one sentence from their landing page>
 pricing_summary: <verify — actual pricing tiers from their /pricing page>
-known_competitors: [<verify>, <verify>]
-your_angle: |
-  <fill in — why this seat fits Marion specifically>
-target_role: Account Executive
-target_role_url: {company_url}/careers
+known_alternatives: [<verify: what they use today>]
+why_them: |
+  <fill in: why this company, in one sentence>
 ideal_first_contact: |
   <verify — LinkedIn search query to find the right person>
 """
@@ -79,24 +77,6 @@ def cmd_compose(slug: str) -> None:
     click.echo(f"Wrote {path}")
 
 
-@cli.command("tailor")
-@click.argument("slug")
-def cmd_tailor(slug: str) -> None:
-    """Generate per-company resume bullet patches."""
-    content = tailor.run(slug)
-    path = _write(slug, "resume-tailor.md", content)
-    click.echo(f"Wrote {path}")
-
-
-@cli.command("teardown")
-@click.argument("slug")
-def cmd_teardown(slug: str) -> None:
-    """1500-word GTM teardown stub."""
-    content = teardown.run(slug)
-    path = _write(slug, "teardown.md", content)
-    click.echo(f"Wrote {path}")
-
-
 @cli.command("techniques")
 @click.option("--cluster", default=None, help="Filter by cluster (framing, compliance, etc.)")
 def cmd_techniques(cluster: str | None) -> None:
@@ -109,16 +89,13 @@ def cmd_techniques(cluster: str | None) -> None:
             return
         click.echo(f"\n## {label} ({len(rows)})\n")
         for t in rows:
-            posterior = ""
-            if "atlas_posterior" in t:
-                p = t["atlas_posterior"]
-                posterior = f"  d={p['d_mu']} [{p['ci_lower']}-{p['ci_upper']}], k={p['k_studies']}"
-            click.echo(f"  {t['id']:<28}  {t.get('cluster','-'):<22}{posterior}")
+            click.echo(f"  {t['id']:<28}  {t.get('cluster', '-')}")
 
-    _show("With current posteriors", raw["techniques"])
-    _show("Inclusion literature, posterior pending", raw.get("techniques_without_posteriors", []))
+    _show("Studied, with writing guidance", raw["techniques"])
+    _show("Studied", raw.get("techniques_without_posteriors", []))
     _show("Fragile (<5 studies)", raw.get("fragile_techniques", []))
-    _show("Empirical deserts (zero peer-reviewed studies meeting inclusion criteria)",
+    _show("Second search: some evidence", raw.get("found_in_second_search", []))
+    _show("No direct test found yet",
           raw.get("empirical_deserts", []))
 
 
@@ -155,24 +132,68 @@ def cmd_analyze(plain: bool) -> None:
 @cli.command("all")
 @click.argument("slug")
 def cmd_all(slug: str) -> None:
-    """Run brief + compose + tailor + teardown in one shot."""
+    """Run brief + compose in one shot."""
     for name, mod in [
         ("brief", brief),
         ("compose", compose),
-        ("tailor", tailor),
-        ("teardown", teardown),
     ]:
         click.echo(f"Running {name}...")
         content = mod.run(slug)
         ext = {
             "brief": "brief.md",
             "compose": "emails.md",
-            "tailor": "resume-tailor.md",
-            "teardown": "teardown.md",
         }[name]
         path = _write(slug, ext, content)
         click.echo(f"  → {path}")
     click.echo(f"\nDone. See outputs/{slug}/")
+
+
+@cli.command("score")
+@click.argument("file", type=click.File("r"))
+def cmd_score(file) -> None:
+    """Check an email you wrote. Use - to paste it in."""
+    text = file.read().strip()
+    if not text:
+        raise click.ClickException("Nothing to score.")
+    click.echo(score.run(text))
+
+
+@cli.command("call")
+@click.argument("buyer")
+@click.option("--max-turns", default=15, help="Your turns before time runs out")
+def cmd_call(buyer: str, max_turns: int) -> None:
+    """Practise a call with a written buyer, or with a company in targets/."""
+    from .targets import load_target
+
+    try:
+        persona = buyers.load(buyer) if buyer in buyers.list_personas() else buyers.from_target(load_target(buyer))
+    except (FileNotFoundError, ValueError) as e:
+        raise click.ClickException(f"{e} Written buyers: {', '.join(buyers.list_personas())}") from e
+
+    click.echo(f"You're on a call with {persona['name']}, {persona['role']}. This buyer is made up.")
+    click.echo("Type your line and press Enter. /end finishes, /quit throws the call away.")
+    system, history, lines = buyers.render_system_prompt(persona), [], []
+    for _ in range(max_turns):
+        line = click.prompt("\nYou", prompt_suffix="\n> ").strip()
+        if line == "/quit":
+            click.echo("Call thrown away.")
+            return
+        if line == "/end":
+            break
+        reply = llm.complete(system, line, max_tokens=600, history=history)
+        history += [{"role": "user", "content": line}, {"role": "assistant", "content": reply}]
+        lines += [f"**Seller:** {line}", f"**Buyer:** {reply}"]
+        click.echo(f"\n{persona['name']}: {reply}")
+        if "[CALL ENDED]" in reply:
+            break
+    if not lines:
+        click.echo("Nothing said, nothing saved.")
+        return
+    transcript = "\n\n".join(lines)
+    stamp = datetime.now().strftime("%Y%m%d-%H%M%S")
+    click.echo(f"\nSaved {_write(buyer, f'call-{stamp}.md', transcript)}")
+    path = _write(buyer, f"call-{stamp}-review.md", feedback.review(transcript))
+    click.echo(f"Saved {path}")
 
 
 if __name__ == "__main__":

@@ -27,8 +27,8 @@ def load_target(slug: str) -> dict[str, Any]:
         return yaml.safe_load(f)
 
 
-def load_resume() -> dict[str, Any]:
-    """Load the master resume bullet library."""
-    path = Path(__file__).resolve().parent.parent / "data" / "master_resume.yaml"
+def load_seller() -> dict[str, Any]:
+    """Load the person who is writing."""
+    path = Path(__file__).resolve().parent.parent / "data" / "seller.yaml"
     with path.open() as f:
         return yaml.safe_load(f)

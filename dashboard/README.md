@@ -7,7 +7,6 @@ Static HTML dashboard for visualizing the `outreach_log.csv` cohort response-rat
 - Total sends, any-response count, reply count, meetings booked
 - Per-technique cohort table (sent / opened / replied / meetings / percentages)
 - Open-rate bar chart sorted by technique
-- The Atlas posteriors as reference, so a reader can cross-check whether observed open-rate aligns with underlying d-values
 
 ## Local preview
 
@@ -21,7 +20,7 @@ open http://localhost:8000
 
 ## Live data
 
-`index.html` reads `sample_log.csv` by default (12 example rows, banner says "Sample data"). To use your real data:
+`index.html` reads `sample_log.csv` by default (12 made-up rows, and the banner says so). To use your real data:
 
 1. Run `outreach-lab track ...` to log real sends to the project's `outreach_log.csv`
 2. Copy that file into `dashboard/` and rename to `sample_log.csv` (or change the fetch URL in `index.html`)

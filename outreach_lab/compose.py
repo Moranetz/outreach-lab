@@ -1,98 +1,58 @@
-"""Generate 5 technique-tagged cold-outreach variants for a target company."""
+"""Generate 5 technique-tagged cold emails from a founder to one company."""
 
 from __future__ import annotations
 
+import yaml
+
 from . import atlas, llm
-from .targets import load_target
+from .targets import load_seller, load_target
 
-SYSTEM = """You are a senior B2B Account Executive coach writing cold-outreach variants for a job-seeking candidate.
+SYSTEM = """You write cold emails for a founder who is selling their own product to one company.
 
-You have access to the Closing Evidence Atlas — a Bayesian random-effects meta-analysis of named persuasion techniques. Each technique has a posterior effect size on Cohen's d with 95% CI.
+You are given a library of named persuasion techniques from the Closing Evidence Atlas.
 
 # Hard rules
 
-1. NEVER fabricate specifics. Do NOT invent dollar amounts, dates, customer names, employee headcounts, recent launches, pricing tiers, or quotes. If a specific is needed and not provided in the input, use an angle-bracket placeholder like `<verify before sending>` or `<recipient name>`. Better an honest placeholder than a fabricated specific.
+1. Never invent a specific: no amounts, dates, customer names, headcounts, launches, prices or quotes. If one is needed and missing from the input, write a placeholder such as `<verify before sending>`.
+2. Say nothing about the target company that is not in its config.
+3. Everything said about the sender must come from their `true_facts`. Obey `never_say`. Never make a pilot sound like a paying customer.
 
-2. NEVER invent a Modal/competitor product feature, pricing tier, or "they just launched X" claim unless that claim was provided in the target config. Hiring managers can spot a fabricated claim about their own company in two seconds. One caught fabrication kills the credibility of the entire portfolio.
+# Each of the 5 emails
 
-3. The candidate's verified credentials are in the candidate bio. Do not add to them. Do not promote their work above its evidence. Specifically: the candidate has NOT yet sent the 100 outreach emails (that's the planned dataset, not realized), is NOT a behavioral scientist, did NOT rebuild any specific competitor product unless explicitly stated.
+- Uses a different technique, chosen from the library. Never say or imply that a technique is proven to work, and never give an effect size.
+- Opens with something from the target config. If there is nothing usable, open plainly.
+- Is 60 to 110 words, with a subject line under 50 characters.
+- Ends with one ask.
+- Reads like a founder typed it. No jargon and no filler praise.
 
-# Required variant structure
+# Output, in markdown
 
-You will generate exactly 5 cold-email variants. Each variant must:
+## Variant N: <technique_id>
 
-- Use a DIFFERENT primary persuasion technique from the Atlas. Pick from the 6 techniques with current posteriors; reference the exact posterior values from the technique library provided.
-- Open with a hook tied to a piece of the target company's public positioning ALREADY PROVIDED in the target config. If the target config doesn't provide a hook, write a generic-but-honest opener — don't invent.
-- Be 60–110 words.
-- Have a subject line under 50 characters. No all-caps, no emojis, no clickbait.
-- End with ONE clear ask. Exactly one.
-- Avoid: behavioral-science jargon, "synergy", "circle back", AI-sounding cadence, "I noticed your company is doing great" filler.
-- Sound like a real person who read the product page and would be a credible AE hire.
-
-# Recommendation logic
-
-For each variant, in the "Why this technique here" line, ground the recommendation in the technique's actual posterior (cite d, CrI, k, P(d>0)). Don't say "social proof works" — say "the Atlas posterior on social-proof is high-variance (CrI doesn't cleanly exclude zero), so use only when you can name verifiable peers."
-
-# Output format — strict markdown
-
-## Variant N — <technique_id>
-
-**Posterior:** d=<exact value> [95% CrI <lo>–<hi>], k=<studies> studies, P(d>0)=<value> (Closing Evidence Atlas)
-**Why this technique here:** <one sentence grounded in the posterior>
+**Why this one:** <one sentence on why it suits this buyer>
 **Subject:** <subject line>
 
-<body — use <placeholder> for any specific not provided in the target config>
+<body>
 
-**Ask:** <one-sentence summary of the ask>
-
----
+**Ask:** <the ask in one sentence>
 """
 
 
-def render_user_prompt(target: dict, candidate_summary: str) -> str:
-    return f"""# Target company
+def render_user_prompt(target: dict, seller: dict) -> str:
+    return f"""# Who is writing
 
-**Company:** {target.get('company_name')}
-**URL:** {target.get('company_url')}
-**Category:** {target.get('category')}
-**Size:** {target.get('size_band')}
-**Buyer persona:**
-{target.get('buyer_persona', '').strip()}
+{yaml.safe_dump(seller, sort_keys=False)}
+# Who they are writing to
 
-**Product one-liner:** {target.get('product_one_liner')}
-**Pricing summary:** {target.get('pricing_summary')}
-**Known competitors:** {', '.join(target.get('known_competitors', []))}
-**Target role:** {target.get('target_role')} — {target.get('target_role_url')}
-**Ideal first contact:** {target.get('ideal_first_contact', '').strip()}
-
-# Candidate angle (Marion's wedge)
-
-{target.get('your_angle', '').strip()}
-
-# Candidate one-line bio
-
-{candidate_summary}
-
-# Technique library (from the Closing Evidence Atlas)
+{yaml.safe_dump(target, sort_keys=False)}
+# Technique library
 
 {atlas.technique_summary()}
 
-# Task
-
-Write 5 cold-outreach variants for Marion to send to the ideal first contact at {target.get('company_name')}.
-Each variant uses a DIFFERENT technique from the library above.
-Each variant must be specific to {target.get('company_name')}'s actual product — generic templates will be rejected.
+No effect sizes are available for any of these. Write the 5 emails.
 """
 
 
-CANDIDATE_BIO = (
-    "Marion Moranetz — SF-based indie iOS founder (17 apps shipped in 5 months) + persuasion-systems "
-    "builder (Closing Evidence Atlas — Bayesian meta-analysis of 39 named techniques). Building "
-    "outreach-lab — open-source AE tooling. Seeking first AE seat at AI-infra or dev-tools company."
-)
-
-
 def run(slug: str) -> str:
-    target = load_target(slug)
-    user = render_user_prompt(target, CANDIDATE_BIO)
+    user = render_user_prompt(load_target(slug), load_seller())
     return llm.complete(SYSTEM, user, model=llm.MODEL_FAST, max_tokens=4096)

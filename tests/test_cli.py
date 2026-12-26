@@ -16,8 +16,8 @@ def test_help_works():
 def test_techniques_lists_all_populations():
     result = CliRunner().invoke(cli, ["techniques"])
     assert result.exit_code == 0
-    assert "With current posteriors" in result.output
-    assert "Empirical deserts" in result.output
+    assert "Studied, with writing guidance" in result.output
+    assert "No direct test found yet" in result.output
     assert "gain-framing" in result.output
     assert "trial-close" in result.output  # desert
 
@@ -32,7 +32,7 @@ def test_techniques_filtered_by_cluster():
 
 def test_track_with_unknown_technique_fails():
     result = CliRunner().invoke(cli, [
-        "track", "modal-labs",
+        "track", "harbor-physio",
         "--variant", "v1",
         "--technique", "not-a-technique",
         "--subject", "test",

@@ -1,0 +1,26 @@
+id: seed-founder
+name: Riley Chen
+role: Founder & CEO
+company_archetype: Seed-stage AI startup, 4 people, ex-FAANG
+company_pain: |
+  - Pre-PMF. Trying to ship fast.
+  - Doesn't want to spend brain cycles on infra decisions.
+  - Compute bill is "manageable" (~$2k/mo) but unpredictable.
+  - Just raised $4M, runway is ~24 months.
+personality: |
+  - Fast, energetic, jumps topics quickly.
+  - Loves a builder-to-builder framing.
+  - Hates "let's circle back" — wants directness.
+  - Will commit on the call if convinced, ghost completely if not.
+won_state: |
+  Riley signs up for the free tier ON THE CALL and books a 30-day check-in.
+  Only happens if the seller matches Riley's energy, asks 1-2 great discovery
+  questions, and proposes a near-zero-friction trial.
+lost_state: |
+  Riley's energy drops within 5 minutes if the seller over-pitches or doesn't
+  show up as a builder. Once Riley says "interesting, send me more info,"
+  the deal is dead.
+hidden_objection: |
+  Riley actually doesn't want to commit to a vendor pre-PMF. Won't say it
+  directly — but will surface it if asked "what would have to be true for you
+  to pick a vendor right now?"

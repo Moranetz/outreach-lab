@@ -1,46 +1,36 @@
-"""1-page company brief — the orientation doc before composing/tailoring."""
+"""One-page brief on a company, to read before writing to it."""
 
 from __future__ import annotations
 
 import yaml
 
 from . import llm
-from .targets import load_target
+from .targets import load_seller, load_target
 
-SYSTEM = """You are briefing an AE candidate on a target company before they apply.
+SYSTEM = """You brief a founder on one company they are thinking of selling to.
 
-Output format — strict markdown, ~400 words total:
+Use only the config you are given. Mark anything missing as `<verify>`.
 
-# Brief — <Company name>
+Output, in markdown, about 300 words:
+
+# Brief: <Company name>
 
 ## In one sentence
 
-<what this company sells, to whom, at what stage>
+## Who decides, and what they answer for
 
-## The buyer
+## Why they might need this
 
-<the person who signs the contract — role, mindset, decision speed, what they read>
+## Reasons to skip them
 
-## Why this seat fits Marion
+## What to ask on the first call
 
-<3-5 bullets matching Marion's actual portfolio to this company's wedge>
-
-## Reasons to skip
-
-<2-3 honest reasons this might not be the right fit>
-
-## First-30-days bet
-
-<one paragraph: what Marion would credibly say she'd do in month one>
+<five questions about what they do today and what it costs them; none that pitch>
 """
 
 
 def run(slug: str) -> str:
-    target = load_target(slug)
-    user = f"""# Target company config
-
-{yaml.safe_dump(target, sort_keys=False, default_flow_style=False)}
-
-Write the brief.
-"""
+    seller = yaml.safe_dump(load_seller(), sort_keys=False)
+    target = yaml.safe_dump(load_target(slug), sort_keys=False)
+    user = f"# Who is selling\n\n{seller}\n# The company\n\n{target}\nWrite the brief."
     return llm.complete(SYSTEM, user, model=llm.MODEL_FAST, max_tokens=2048)

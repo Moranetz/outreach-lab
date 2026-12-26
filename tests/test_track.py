@@ -33,8 +33,8 @@ def test_append_writes_row(monkeypatch, tmp_path):
     monkeypatch.setattr(track, "LOG_PATH", log)
     track.append({
         "technique_id": "gain-framing",
-        "slug": "modal-labs",
-        "company": "Modal Labs",
+        "slug": "harbor-physio",
+        "company": "Harbor Physio",
         "variant_id": "v1",
         "subject": "test",
         "response": "opened",
