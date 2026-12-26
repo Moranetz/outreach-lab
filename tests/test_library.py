@@ -40,7 +40,9 @@ def test_copy_script_leaves_a_correct_row_alone():
 
 
 def test_support_always_has_a_source():
-    import json, pathlib
+    import json
+    import pathlib
+
     lib = json.loads((pathlib.Path(__file__).parents[1] / "data" / "library.json").read_text())["techniques"]
     for t in lib:
         if "support" in t:
