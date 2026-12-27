@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import json
+import re
 from datetime import datetime
 from pathlib import Path
 
@@ -21,6 +23,13 @@ def _write(slug: str, filename: str, content: str) -> Path:
     return path
 
 
+def _run(module, slug: str) -> str:
+    try:
+        return module.run(slug)
+    except (FileNotFoundError, ValueError) as e:
+        raise click.ClickException(str(e)) from e
+
+
 @click.group()
 @click.version_option()
 def cli() -> None:
@@ -34,13 +43,15 @@ def cli() -> None:
 @click.option("--category", default="ai-infra", type=click.Choice(["ai-infra", "dev-tools", "fintech", "sales-tools", "other"]))
 def cmd_init(slug: str, company_name: str, company_url: str, category: str) -> None:
     """Scaffold a new target YAML config."""
+    if not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_-]*", slug):
+        raise click.ClickException("Use a short name with letters, numbers and dashes, such as acme.")
     path = TARGETS_DIR / f"{slug}.yaml"
     if path.exists():
         click.echo(f"Target {path} already exists. Edit it directly, or remove it first.")
         raise SystemExit(1)
     template = f"""slug: {slug}
-company_name: {company_name}
-company_url: {company_url}
+company_name: {json.dumps(company_name, ensure_ascii=False)}
+company_url: {json.dumps(company_url)}
 category: {category}
 size_band: <verify — e.g. 50-100 people>
 buyer_persona: |
@@ -63,7 +74,7 @@ ideal_first_contact: |
 @click.argument("slug")
 def cmd_brief(slug: str) -> None:
     """One-page company brief."""
-    content = brief.run(slug)
+    content = _run(brief, slug)
     path = _write(slug, "brief.md", content)
     click.echo(f"Wrote {path}")
 
@@ -72,7 +83,7 @@ def cmd_brief(slug: str) -> None:
 @click.argument("slug")
 def cmd_compose(slug: str) -> None:
     """Generate 5 technique-tagged cold emails."""
-    content = compose.run(slug)
+    content = _run(compose, slug)
     path = _write(slug, "emails.md", content)
     click.echo(f"Wrote {path}")
 
@@ -113,13 +124,13 @@ def cmd_track(slug: str, **kwargs) -> None:
     """Log a send + outcome to outreach_log.csv."""
     from .targets import load_target
 
-    target = load_target(slug)
     try:
-        track.append({"slug": slug, "company": target.get("company_name", ""), **kwargs})
-    except ValueError as e:
+        target = load_target(slug)
+        updated = track.append({"slug": slug, "company": target.get("company_name", ""), **kwargs})
+    except (FileNotFoundError, ValueError) as e:
         click.echo(str(e), err=True)
         raise SystemExit(1) from e
-    click.echo("Logged.")
+    click.echo("Updated the email you logged earlier." if updated else "Logged.")
 
 
 @cli.command("analyze")
@@ -138,7 +149,7 @@ def cmd_all(slug: str) -> None:
         ("compose", compose),
     ]:
         click.echo(f"Running {name}...")
-        content = mod.run(slug)
+        content = _run(mod, slug)
         ext = {
             "brief": "brief.md",
             "compose": "emails.md",
@@ -170,7 +181,7 @@ def cmd_call(buyer: str, max_turns: int) -> None:
     except (FileNotFoundError, ValueError) as e:
         raise click.ClickException(f"{e} Written buyers: {', '.join(buyers.list_personas())}") from e
 
-    click.echo(f"You're on a call with {persona['name']}, {persona['role']}. This buyer is made up.")
+    click.echo(f"You're on a call with {persona['name']}, {persona['role'].rstrip('.')}. This buyer is made up.")
     click.echo("Type your line and press Enter. /end finishes, /quit throws the call away.")
     system, history, lines = buyers.render_system_prompt(persona), [], []
     for _ in range(max_turns):

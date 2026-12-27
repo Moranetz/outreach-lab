@@ -5,7 +5,7 @@ from __future__ import annotations
 import yaml
 
 from . import llm
-from .targets import load_seller, load_target
+from .targets import ready_to_write
 
 SYSTEM = """You brief a founder on one company they are thinking of selling to.
 
@@ -30,7 +30,8 @@ Output, in markdown, about 300 words:
 
 
 def run(slug: str) -> str:
-    seller = yaml.safe_dump(load_seller(), sort_keys=False)
-    target = yaml.safe_dump(load_target(slug), sort_keys=False)
+    facts, sender = ready_to_write(slug)
+    seller = yaml.safe_dump(sender, sort_keys=False)
+    target = yaml.safe_dump(facts, sort_keys=False)
     user = f"# Who is selling\n\n{seller}\n# The company\n\n{target}\nWrite the brief."
     return llm.complete(SYSTEM, user, model=llm.MODEL_FAST, max_tokens=2048)

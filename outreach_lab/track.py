@@ -1,4 +1,4 @@
-"""CSV log of every send + outcome. The dataset for the 100-outreach experiment."""
+"""CSV log of every email sent and what came back."""
 
 from __future__ import annotations
 
@@ -42,15 +42,36 @@ def validate_technique(technique_id: str) -> None:
         )
 
 
-def append(row: dict) -> None:
+_SAME_EMAIL = ("slug", "variant_id", "technique_id", "subject", "recipient_role", "channel")
+
+
+def append(row: dict) -> bool:
+    """Log one email. If it is already in the log, update that line and return True.
+
+    A reply arrives days after the send. A second line for it would count as a second email.
+    """
     if row.get("technique_id"):
         validate_technique(row["technique_id"])
     _ensure_header()
     row.setdefault("sent_date", date.today().isoformat())
     row = {k: row.get(k, "") for k in FIELDS}
+    with LOG_PATH.open(newline="") as f:
+        rows = list(csv.DictReader(f))
+    for old in rows:
+        if all((old.get(k) or "").strip().lower() == str(row[k]).strip().lower() for k in _SAME_EMAIL):
+            old.update({**row, "sent_date": old["sent_date"], "notes": row["notes"] or old["notes"]})
+            with LOG_PATH.open("w", newline="") as f:
+                writer = csv.DictWriter(f, fieldnames=FIELDS, extrasaction="ignore")
+                writer.writeheader()
+                writer.writerows(rows)
+            return True
     with LOG_PATH.open("a", newline="") as f:
         writer = csv.DictWriter(f, fieldnames=FIELDS)
         writer.writerow(row)
+    return False
+
+
+_CAUTION = "This shows whether anybody answers. A gap between two techniques can easily be luck."
 
 
 def analyze(rich_output: bool = True) -> str:
@@ -115,7 +136,7 @@ def analyze(rich_output: bool = True) -> str:
             )
 
         console.print(table)
-        return buf.getvalue()
+        return buf.getvalue() + _CAUTION
 
     lines = [f"Total sends: {total}", "", "Technique | sent | opened | replied | meetings"]
     lines.append("---------|------|--------|---------|--------")
@@ -123,4 +144,4 @@ def analyze(rich_output: bool = True) -> str:
         lines.append(
             f"{tech} | {b['sent']} | {b['opened']} | {b['replied']} | {b['meeting']}"
         )
-    return "\n".join(lines)
+    return "\n".join([*lines, "", _CAUTION])

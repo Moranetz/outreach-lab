@@ -5,7 +5,7 @@ from __future__ import annotations
 import yaml
 
 from . import atlas, llm
-from .targets import load_seller, load_target
+from .targets import ready_to_write
 
 SYSTEM = """You write cold emails for a founder who is selling their own product to one company.
 
@@ -54,5 +54,5 @@ No effect sizes are available for any of these. Write the 5 emails.
 
 
 def run(slug: str) -> str:
-    user = render_user_prompt(load_target(slug), load_seller())
+    user = render_user_prompt(*ready_to_write(slug))
     return llm.complete(SYSTEM, user, model=llm.MODEL_FAST, max_tokens=4096)

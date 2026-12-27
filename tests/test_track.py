@@ -56,12 +56,25 @@ def test_analyze_empty_log(monkeypatch, tmp_path):
 def test_analyze_aggregates_by_technique(monkeypatch, tmp_path):
     log = tmp_path / "log.csv"
     monkeypatch.setattr(track, "LOG_PATH", log)
-    for response in ("opened", "replied", "none", "meeting-booked"):
+    for n, response in enumerate(("opened", "replied", "none", "meeting-booked")):
         track.append({
             "technique_id": "gain-framing",
-            "slug": "x", "subject": "s", "variant_id": "v1",
+            "slug": f"x{n}", "subject": "s", "variant_id": "v1",
             "response": response,
         })
     out = track.analyze(rich_output=False)
     assert "gain-framing" in out
     assert "Total sends: 4" in out
+
+
+def test_a_reply_updates_the_email_it_answers(monkeypatch, tmp_path):
+    log = tmp_path / "log.csv"
+    monkeypatch.setattr(track, "LOG_PATH", log)
+    sent = {"slug": "x", "technique_id": "gain-framing", "variant_id": "v1", "subject": "Hi", "notes": "Tuesday"}
+    assert track.append({**sent, "response": "none", "sent_date": "2026-01-05"}) is False
+    assert track.append({**sent, "recipient_role": "Owner", "response": "none"}) is False
+    assert track.append({**sent, "notes": "", "response": "replied"}) is True
+    rows = list(csv.DictReader(log.open()))
+    assert [r["response"] for r in rows] == ["replied", "none"]
+    assert (rows[0]["sent_date"], rows[0]["notes"]) == ("2026-01-05", "Tuesday")
+    assert "can easily be luck" in track.analyze(rich_output=False)

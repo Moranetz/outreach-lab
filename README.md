@@ -29,7 +29,7 @@ export ANTHROPIC_API_KEY=sk-ant-...
 outreach-lab all harbor-physio
 ```
 
-That writes `brief.md` and `emails.md` to `outputs/harbor-physio/`. Harbor Physio and the founder writing to it are made up. Put yourself in `data/seller.yaml`, then add a real company:
+That writes `brief.md` and `emails.md` to `outputs/harbor-physio/`. Harbor Physio and the founder writing to it are made up. Put yourself in `data/seller.yaml`, then add a real company and fill in its file. Nothing is written for a real company while the file is blank or the sender is still made up:
 
 ```bash
 outreach-lab init acme --company "Acme" --url https://acme.example --category other
@@ -59,13 +59,15 @@ outreach-lab track acme --variant v1 --technique gain-framing \
 outreach-lab analyze
 ```
 
-`analyze` counts opens, replies and meetings per technique.
+Run the same `track` command again when a reply comes in, with the new `--response`. It updates that email instead of adding a second one. Writing to two people in the same role? Give each a different `--recipient`.
+
+`analyze` counts opens, replies and meetings per technique. To see how many emails you would need before a difference means anything, use the calculator in [sales-instrument](https://github.com/Moranetz/sales-instrument).
 
 No results are published here. The rows in `dashboard/sample_log.csv` are made up so the dashboard has something to draw.
 
 ## Where the numbers come from
 
-`data/techniques.json` lists 39 sales techniques from [closing-evidence-atlas](https://github.com/Moranetz/closing-evidence-atlas). None has an effect size here: the study withdrew them in December 2026. For eight, two searches found no direct test. The Atlas covers persuasion in general, including charity appeals and voter turnout, so read an effect size as a reason to try something in an email.
+`data/techniques.json` lists 39 sales techniques from [closing-evidence-atlas](https://github.com/Moranetz/closing-evidence-atlas). None has an effect size here: the study withdrew them in December 2026. For eight, two searches found no direct test. The Atlas covers persuasion in general, including charity appeals and voter turnout, so treat a technique as something to try.
 
 `outreach-lab techniques` prints the list.
 

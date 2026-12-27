@@ -7,6 +7,8 @@ from typing import Any
 
 import yaml
 
+from .targets import missing_facts
+
 _PERSONAS_DIR = Path(__file__).resolve().parent.parent / "buyers"
 
 
@@ -25,8 +27,7 @@ def list_personas() -> list[str]:
 
 def from_target(target: dict[str, Any]) -> dict[str, Any]:
     """Build a practice buyer from a target file. Refuses while facts are missing."""
-    needed = ("company_name", "buyer_persona", "product_one_liner", "known_alternatives")
-    missing = [k for k in needed if not target.get(k) or "<" in str(target[k])]
+    missing = missing_facts(target)
     if missing:
         raise ValueError(f"Fill in {', '.join(missing)} in the target file first.")
     today = target["known_alternatives"]
