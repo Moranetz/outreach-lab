@@ -2,13 +2,20 @@
 
 [![CI](https://github.com/Moranetz/outreach-lab/actions/workflows/ci.yml/badge.svg)](https://github.com/Moranetz/outreach-lab/actions/workflows/ci.yml)
 
-For a founder writing their first sales emails. You describe one company and yourself. It drafts five emails, each built on a different persuasion technique. You send them by hand and log what came back.
+The riskiest sentence in a cold email is the one that's nearly true.
+
+Dana, the made-up founder in the example, has three clinics using her software in a free pilot. "We work with three clinics" would be easy to write. So would "our customers". The settings include a list of things the emails may never say, and customer names are on it.
+
+You describe one company and yourself, and it drafts five emails, each built on a different persuasion technique. Where a fact is missing, the AI is told to leave a visible gap for you to check. It can still slip, so there's no send button. You read each email and send it by hand.
+
+You can also practise the call with an invented buyer at that company, who knows only what you wrote down. That tends to show how little it was.
+
+Then you log what came back. A few dozen emails can't tell you which technique is better. They can tell you whether anybody answers, and for a first attempt that's the question.
 
 ## What it will not do
 
-- It has no send button.
 - The prompts tell the model to leave a `<verify before sending>` gap wherever a fact is missing. Models still slip, so read every line before you send it.
-- `data/seller.yaml` has a `never_say` list. The example founder has three clinics on a free pilot, and the emails may not call them customers.
+- `data/seller.yaml` has a `never_say` list.
 
 ## Run it
 
@@ -52,7 +59,7 @@ outreach-lab track acme --variant v1 --technique gain-framing \
 outreach-lab analyze
 ```
 
-`analyze` counts opens, replies and meetings per technique. A few dozen emails will not tell you which technique is better. They will tell you whether anyone answers.
+`analyze` counts opens, replies and meetings per technique.
 
 No results are published here. The rows in `dashboard/sample_log.csv` are made up so the dashboard has something to draw.
 
