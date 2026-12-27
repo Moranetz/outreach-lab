@@ -11,7 +11,7 @@ except ImportError:  # pragma: no cover
     anthropic = None  # type: ignore
 
 
-MODEL_FAST = "claude-sonnet-4-6"
+MODEL_FAST = "claude-sonnet-5-5"
 
 
 def _client() -> anthropic.Anthropic:
@@ -41,6 +41,8 @@ def complete(
     resp = client.messages.create(
         model=model,
         max_tokens=max_tokens,
+        # No up-front thinking, so a short reply can use the whole token limit.
+        thinking={"type": "between_tools"},
         system=system,
         messages=[*(history or []), {"role": "user", "content": user}],
     )
