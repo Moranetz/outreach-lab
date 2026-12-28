@@ -6,7 +6,7 @@ The riskiest sentence in a cold email is the one that's nearly true.
 
 Dana, the made-up founder in the example, has three clinics using her software in a free pilot. "We work with three clinics" would be easy to write. So would "our customers". The settings include a list of things the emails may never say, and customer names are on it.
 
-You describe one company and yourself, and it drafts five emails, each built on a different persuasion technique. Where a fact is missing, the AI is told to leave a visible gap for you to check. It can still slip, so there's no send button. You read each email and send it by hand.
+You describe one company and yourself, and it drafts five emails, each built on a persuasion technique its own notes don't warn against in a first email. Where a fact is missing, the AI is told to leave a visible gap for you to check. It can still slip, so there's no send button. You read each email and send it by hand.
 
 You can also practise the call with an invented buyer at that company, who knows only what you wrote down. That tends to show how little it was.
 

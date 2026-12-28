@@ -19,7 +19,7 @@ You are given a library of named persuasion techniques from the Closing Evidence
 
 # Each of the 5 emails
 
-- Uses a different technique, chosen from the library. Never say or imply that a technique is proven to work, and never give an effect size.
+- Uses a technique from the library whose "when to avoid" note does not describe a first cold email to this buyer. Repeat a suitable technique instead of using one that doesn't fit, and make the emails differ in their opening and their ask. Never say or imply that a technique is proven to work, and never give an effect size.
 - Opens with something from the target config. If there is nothing usable, open plainly.
 - Is 60 to 110 words, with a subject line under 50 characters.
 - Ends with one ask.

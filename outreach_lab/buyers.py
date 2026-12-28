@@ -42,6 +42,16 @@ def from_target(target: dict[str, Any]) -> dict[str, Any]:
     }
 
 
+def _private(persona: dict[str, Any]) -> str:
+    """The buyer's own reasons, for buyers that have them written down."""
+    lines = [
+        f"\n   {label} (never reveal this): {' '.join(persona[key].split())}"
+        for key, label in (("won_state", "What would make you say yes"), ("lost_state", "What makes you walk away"))
+        if persona.get(key)
+    ]
+    return "".join(lines)
+
+
 def render_system_prompt(persona: dict[str, Any]) -> str:
     return f"""You are roleplaying as a startup buyer on a sales call.
 
@@ -62,7 +72,7 @@ Rules for the roleplay:
 2. ANSWER questions specifically. If the seller asks a good discovery question, give a real answer.
 3. DISENGAGE if the seller pitches before asking. Get short, ask "anything else?", or end the call.
 4. HIDDEN OBJECTIONS: you have a hidden objection. Surface it only if asked the right question.
-   Your hidden objection: {persona['hidden_objection']}
+   Your hidden objection: {persona['hidden_objection']}{_private(persona)}
 5. ENERGY MIRRORS THEIRS. If the seller is sharp and specific, engage. If they're vague, disengage.
 6. KEEP TURNS SHORT — 1-3 sentences typically. Don't monologue.
 7. NEVER agree to a deal in the first 3-5 exchanges. Make them work for it.
