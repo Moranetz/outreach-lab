@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from . import atlas, llm
+from . import atlas, llm, quotes
 
 SYSTEM = """You are a senior persuasion researcher scoring a piece of sales text against the Closing Evidence Atlas.
 
@@ -67,4 +67,4 @@ def run(text: str) -> str:
 
 Score the text above. Use the exact format from the system prompt.
 """
-    return llm.complete(SYSTEM, user, max_tokens=4096)
+    return quotes.flag(llm.complete(SYSTEM, user, max_tokens=4096), text)

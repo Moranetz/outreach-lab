@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from . import atlas, llm
+from . import atlas, llm, quotes
 
 SYSTEM = """You are reviewing a sales-call transcript for a founder practising.
 
@@ -63,4 +63,4 @@ def review(transcript: str) -> str:
 
 Review the transcript using the system-prompt format.
 """
-    return llm.complete(SYSTEM, user, max_tokens=4096)
+    return quotes.flag(llm.complete(SYSTEM, user, max_tokens=4096), transcript)
