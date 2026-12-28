@@ -78,3 +78,21 @@ def test_a_reply_updates_the_email_it_answers(monkeypatch, tmp_path):
     assert [r["response"] for r in rows] == ["replied", "none"]
     assert (rows[0]["sent_date"], rows[0]["notes"]) == ("2026-01-05", "Tuesday")
     assert "can easily be luck" in track.analyze(rich_output=False)
+
+
+def test_a_later_outcome_keeps_the_meeting_already_logged(tmp_path, monkeypatch):
+    monkeypatch.setattr(track, "LOG_PATH", tmp_path / "log.csv")
+    email = {"slug": "acme", "variant_id": "v1", "subject": "Hi", "channel": "email"}
+    track.append({**email, "response": "meeting-booked", "outcome": None})
+    assert track.append({**email, "response": None, "outcome": "closed-won"})
+    with (tmp_path / "log.csv").open(newline="") as f:
+        (row,) = csv.DictReader(f)
+    assert (row["response"], row["outcome"]) == ("meeting-booked", "closed-won")
+
+
+def test_a_new_line_starts_as_none_and_pending(tmp_path, monkeypatch):
+    monkeypatch.setattr(track, "LOG_PATH", tmp_path / "log.csv")
+    track.append({"slug": "acme", "variant_id": "v1", "response": None, "outcome": None})
+    with (tmp_path / "log.csv").open(newline="") as f:
+        (row,) = csv.DictReader(f)
+    assert (row["response"], row["outcome"]) == ("none", "pending")

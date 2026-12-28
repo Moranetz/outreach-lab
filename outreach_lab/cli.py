@@ -19,6 +19,11 @@ def _write(slug: str, filename: str, content: str) -> Path:
     out_dir = OUTPUTS / slug
     out_dir.mkdir(parents=True, exist_ok=True)
     path = out_dir / filename
+    if path.exists() and path.read_text() != content:
+        stamp = datetime.now().strftime("%Y%m%d-%H%M%S")
+        older = path.with_name(f"{path.stem}-{stamp}{path.suffix}")
+        path.rename(older)
+        click.echo(f"Your earlier version is now {older}")
     path.write_text(content)
     return path
 
@@ -117,8 +122,8 @@ def cmd_techniques(cluster: str | None) -> None:
 @click.option("--subject", required=True)
 @click.option("--recipient", "recipient_role", default="", help="Role of recipient")
 @click.option("--channel", default="email", type=click.Choice(["email", "linkedin", "twitter"]))
-@click.option("--response", default="none", type=click.Choice(["none", "opened", "replied", "meeting-booked", "bounced"]))
-@click.option("--outcome", default="pending", type=click.Choice(["pending", "dead", "qualified", "closed-won", "closed-lost"]))
+@click.option("--response", default=None, type=click.Choice(["none", "opened", "replied", "meeting-booked", "bounced"]))
+@click.option("--outcome", default=None, type=click.Choice(["pending", "dead", "qualified", "closed-won", "closed-lost"]))
 @click.option("--notes", default="")
 def cmd_track(slug: str, **kwargs) -> None:
     """Log a send + outcome to outreach_log.csv."""
@@ -191,7 +196,13 @@ def cmd_call(buyer: str, max_turns: int) -> None:
             return
         if line == "/end":
             break
-        reply = llm.complete(system, line, max_tokens=600, history=history)
+        try:
+            reply = llm.complete(system, line, max_tokens=600, history=history)
+        except Exception as e:
+            click.echo(f"\nThe buyer stopped answering: {e}")
+            if lines:
+                lines.append(f"**Seller:** {line}\n\n(The call was cut off here.)")
+            break
         history += [{"role": "user", "content": line}, {"role": "assistant", "content": reply}]
         lines += [f"**Seller:** {line}", f"**Buyer:** {reply}"]
         click.echo(f"\n{persona['name']}: {reply}")
@@ -203,7 +214,11 @@ def cmd_call(buyer: str, max_turns: int) -> None:
     transcript = "\n\n".join(lines)
     stamp = datetime.now().strftime("%Y%m%d-%H%M%S")
     click.echo(f"\nSaved {_write(buyer, f'call-{stamp}.md', transcript)}")
-    path = _write(buyer, f"call-{stamp}-review.md", feedback.review(transcript))
+    try:
+        review = feedback.review(transcript)
+    except Exception as e:
+        raise click.ClickException(f"The review failed, but the call above is saved. {e}") from e
+    path = _write(buyer, f"call-{stamp}-review.md", review)
     click.echo(f"Saved {path}")
 
 

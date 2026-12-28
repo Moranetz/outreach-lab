@@ -69,3 +69,26 @@ def test_score_reads_pasted_text(model):
 def test_all_written_buyers_load():
     for b in buyers.list_personas():
         assert "hidden objection" in buyers.render_system_prompt(buyers.load(b))
+
+
+def test_a_call_that_breaks_off_is_kept(model, monkeypatch, tmp_path):
+    real = llm.complete
+
+    def flaky(system, user, **kw):
+        if user == "second":
+            raise RuntimeError("overloaded")
+        return real(system, user, **kw)
+
+    monkeypatch.setattr(llm, "complete", flaky)
+    result = run("call", buyers.list_personas()[0], text="first\nsecond\n")
+    assert "stopped answering" in result.output
+    (saved,) = [p for p in tmp_path.rglob("call-*.md") if "review" not in p.name]
+    assert "first" in saved.read_text() and "second" in saved.read_text()
+
+
+def test_drafting_again_keeps_the_file_you_edited(tmp_path, monkeypatch):
+    monkeypatch.setattr(cli, "OUTPUTS", tmp_path)
+    cli._write("acme", "emails.md", "draft one, edited by me")
+    cli._write("acme", "emails.md", "draft two")
+    kept = sorted(p.read_text() for p in (tmp_path / "acme").iterdir())
+    assert kept == ["draft one, edited by me", "draft two"]

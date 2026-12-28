@@ -54,12 +54,14 @@ def append(row: dict) -> bool:
         validate_technique(row["technique_id"])
     _ensure_header()
     row.setdefault("sent_date", date.today().isoformat())
-    row = {k: row.get(k, "") for k in FIELDS}
+    given = {k: v for k, v in row.items() if k in FIELDS and v is not None}
+    row = {**{k: "" for k in FIELDS}, "response": "none", "outcome": "pending", **given}
     with LOG_PATH.open(newline="") as f:
         rows = list(csv.DictReader(f))
     for old in rows:
         if all((old.get(k) or "").strip().lower() == str(row[k]).strip().lower() for k in _SAME_EMAIL):
-            old.update({**row, "sent_date": old["sent_date"], "notes": row["notes"] or old["notes"]})
+            # Only what they typed this time. A new outcome must not wipe the reply logged before it.
+            old.update({**given, "sent_date": old["sent_date"], "notes": row["notes"] or old["notes"]})
             with LOG_PATH.open("w", newline="") as f:
                 writer = csv.DictWriter(f, fieldnames=FIELDS, extrasaction="ignore")
                 writer.writeheader()
